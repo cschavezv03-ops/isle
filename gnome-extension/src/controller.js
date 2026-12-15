@@ -22,6 +22,7 @@ import {HAS_ACCENT, cssLength, displayScale, grabsKeyboard, inhibitScanout, isWa
 import {Daemon} from './daemon.js';
 import {BOTTOM_PADDING, ExpandedView, PAGE_HEIGHT} from './expanded.js';
 import {Island} from './island.js';
+import {DockReveal} from './dockReveal.js';
 import {PowerFeedback} from './powerFeedback.js';
 import {EdgeReveal, hidePanel} from './standalone.js';
 import {QuickSettingsLink} from './quickSettings.js';
@@ -3788,6 +3789,7 @@ export class Controller {
             return;
         this._quickSettings = new QuickSettingsLink(this);
         this._edgeReveal = new EdgeReveal(this);
+        this._dockReveal = new DockReveal();
         this._power = new PowerFeedback(this);
         // Only release the work area once the replacement controls are ready.
         this._restorePanel = hidePanel();
@@ -3808,8 +3810,9 @@ export class Controller {
         }
         this._quickSettings?.destroy();
         this._edgeReveal?.destroy();
+        this._dockReveal?.destroy();
         this._power?.destroy();
-        this._power = null;
+        this._power = this._dockReveal = null;
         this._quickSettings = this._edgeReveal = null;
     }
 
