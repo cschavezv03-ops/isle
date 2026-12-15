@@ -363,7 +363,10 @@ export class Daemon extends Signals.EventEmitter {
         case 'Event':
             try {
                 // System1's and Agents1's: the computer, or an AI agent that needs you or is done.
-                this.emit(name === 'agents' ? 'agent-event' : 'system-event', JSON.parse(args[0]));
+                const event = JSON.parse(args[0]);
+                if (name !== 'agents' && event.kind === 'power' && this.powerFeedback?.handled())
+                    return;
+                this.emit(name === 'agents' ? 'agent-event' : 'system-event', event);
             } catch (e) {
                 console.warn(`Isle: invalid ${name} event: ${e.message}`);
             }

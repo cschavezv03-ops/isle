@@ -22,6 +22,7 @@ import {HAS_ACCENT, cssLength, displayScale, grabsKeyboard, inhibitScanout, isWa
 import {Daemon} from './daemon.js';
 import {BOTTOM_PADDING, ExpandedView, PAGE_HEIGHT} from './expanded.js';
 import {Island} from './island.js';
+import {PowerFeedback} from './powerFeedback.js';
 import {EdgeReveal, hidePanel} from './standalone.js';
 import {QuickSettingsLink} from './quickSettings.js';
 import {MirrorIsland} from './mirror.js';
@@ -874,7 +875,7 @@ export class Controller {
         });
         daemon.connect('system-event', (_daemon, event) =>
             this._postSystemAlert(Alerts.system(event), SYSTEM_ALERTS[event.kind] ?? 'power',
-                URGENT_SYSTEM_ALERTS.includes(event.kind)));
+                URGENT_SYSTEM_ALERTS.includes(event.kind) || (this._standalone && event.kind === 'power')));
 
         // Sharing or recording the screen, what others write and what was copied stay out of sight.
         this._privacy.connect('changed', () => this._syncSharing());
@@ -2731,8 +2732,8 @@ export class Controller {
         this._showAlert(alert);
     }
 
-    /** A system alert of `category` (power, network, bluetooth, caps-lock), if wanted; only a low battery gets
-     * through Do Not Disturb. */
+    /** A system alert of `category` (power, network, bluetooth, caps-lock), if wanted; a low battery and standalone
+     * power transitions get through Do Not Disturb. */
     _postSystemAlert(alert, category, urgent = false) {
         if (!alert || !this._settings.get_boolean(`alert-${category}`))
             return;
@@ -3787,6 +3788,7 @@ export class Controller {
             return;
         this._quickSettings = new QuickSettingsLink(this);
         this._edgeReveal = new EdgeReveal(this);
+        this._power = new PowerFeedback(this);
         // Only release the work area once the replacement controls are ready.
         this._restorePanel = hidePanel();
         Main.overview.connectObject('showing', () => {
@@ -3806,6 +3808,8 @@ export class Controller {
         }
         this._quickSettings?.destroy();
         this._edgeReveal?.destroy();
+        this._power?.destroy();
+        this._power = null;
         this._quickSettings = this._edgeReveal = null;
     }
 
